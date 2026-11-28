@@ -32,7 +32,9 @@ services:
       retries: 10
 
   ewm-service:
-    build: ewm-service
+    build:
+      context: ./
+      dockerfile: ewm-service/Dockerfile
     image: explore-with-me-ewm-service
     container_name: explore-with-me-ewm-service
     ports:
