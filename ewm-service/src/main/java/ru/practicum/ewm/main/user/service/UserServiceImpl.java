@@ -57,8 +57,8 @@ public class UserServiceImpl implements UserService {
         User initiator = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id " + userId + " не найден."));
         Event newEvent = EventMapper.toEvent(newEventDto);
-        if (!LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter())
-                .plusHours(2).isBefore(LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()))) {
+        if (LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter())
+                .plusHours(2).isAfter(LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()))) {
             throw new ConflictException("Дата и время, на которые намечено событие, не может быть раньше, " +
                     "чем через два часа от текущего момента");
         }
