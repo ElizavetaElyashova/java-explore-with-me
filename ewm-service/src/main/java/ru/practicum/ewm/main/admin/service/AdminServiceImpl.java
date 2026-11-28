@@ -169,7 +169,7 @@ public class AdminServiceImpl implements AdminService {
                     LocalDateTime.parse(updateEventAdminRequest.getEventDate().format(EventMapper.getFormatter()))
             );
             if (event.getPublishedOn() != null) {
-                if (event.getPublishedOn().plusHours(1).isAfter(updateEventAdminRequest.getEventDate())) {
+                if (!event.getPublishedOn().plusHours(1).isBefore(updateEventAdminRequest.getEventDate())) {
                     throw new ConflictException("Дата начала события должна быть не ранее чем за час от даты публикации.");
                 }
             }
