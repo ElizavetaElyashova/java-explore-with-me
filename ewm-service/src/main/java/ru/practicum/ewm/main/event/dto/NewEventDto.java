@@ -1,8 +1,6 @@
 package ru.practicum.ewm.main.event.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Builder;
 import lombok.Data;
 
@@ -20,10 +18,12 @@ public class NewEventDto {
     @Size(min = 20, max = 7000, message = "Длина должна быть от 20 до 7000 символов.")
     private String description;
     @NotNull
+    @FutureOrPresent
     private String eventDate;
     @NotNull
     private Map<String, Float> location;
     private boolean paid;
+    @PositiveOrZero
     private int participantLimit;
     private boolean requestModeration;
     @NotBlank

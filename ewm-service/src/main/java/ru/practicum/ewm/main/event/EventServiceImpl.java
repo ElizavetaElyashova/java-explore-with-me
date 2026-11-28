@@ -74,7 +74,7 @@ public class EventServiceImpl implements EventService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено."));
         if (!event.getState().equals(EventState.PUBLISHED)) {
-            throw new AccessForbiddenException("Событие еще не опубликовано.");
+            throw new NotFoundException("Событие с id " + eventId + " не найдено.");
         }
         List<PRCount> reqs = requestRepository.getConfirmedRequestsForEventsIn(List.of(eventId), RequestStatus.CONFIRMED.name());
         Map<Long, Long> stats = statsService.getStats(List.of(eventId));
