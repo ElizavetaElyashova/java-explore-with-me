@@ -10,7 +10,7 @@ import java.util.List;
 public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query(value = """
-            SELECT e.* FROM events e 
+            SELECT e.* FROM events e
             WHERE e.initiator_id = CAST(:userId AS bigint)
             LIMIT :size OFFSET :from
             """, nativeQuery = true)
@@ -38,11 +38,11 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query(value = """
                 SELECT e.* FROM events e
-                WHERE ((CAST(:text AS varchar) IS NULL) 
-                    OR (LOWER(e.annotation) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%'))) 
-                    OR (LOWER(e.description) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%'))))                                 
+                WHERE ((CAST(:text AS varchar) IS NULL)
+                    OR (LOWER(e.annotation) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%')))
+                    OR (LOWER(e.description) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%'))))
                 AND (CAST(:categories AS bigint[]) IS NULL OR e.category_id = ANY(CAST(:categories AS bigint[])))
-                AND (CAST(:paid AS boolean) IS NULL OR e.paid = CAST(:paid AS boolean) 
+                AND (CAST(:paid AS boolean) IS NULL OR e.paid = CAST(:paid AS boolean)
                 AND (CAST(:rangeStart AS timestamp) IS NULL OR e.event_date > CAST(:rangeStart AS timestamp))
                 AND (CAST(:rangeEnd AS timestamp) IS NULL OR e.event_date < CAST(:rangeEnd AS timestamp))
             """, nativeQuery = true)
