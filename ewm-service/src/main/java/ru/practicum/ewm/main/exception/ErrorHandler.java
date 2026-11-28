@@ -62,16 +62,4 @@ public class ErrorHandler {
                 .timestamp(LocalDateTime.now().format(formatter))
                 .build();
     }
-
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
-    public ApiError handle(HttpServerErrorException.InternalServerError e) {
-        return ApiError.builder()
-                .errors(Arrays.toString(e.getStackTrace()))
-                .message(e.getMessage())
-                .reason("чайник")
-                .status(HttpStatus.NOT_FOUND.name())
-                .timestamp(LocalDateTime.now().format(formatter))
-                .build();
-    }
 }
