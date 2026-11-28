@@ -8,7 +8,6 @@ import ru.practicum.ewm.main.event.dto.EventFullDto;
 import ru.practicum.ewm.main.event.dto.EventShortDto;
 import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.SortType;
-import ru.practicum.ewm.main.exception.AccessForbiddenException;
 import ru.practicum.ewm.main.exception.NotFoundException;
 import ru.practicum.ewm.main.request.PRCount;
 import ru.practicum.ewm.main.request.ParticipationRequestRepository;
