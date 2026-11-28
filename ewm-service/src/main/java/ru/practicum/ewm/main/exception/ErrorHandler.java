@@ -5,6 +5,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpServerErrorException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -57,6 +58,18 @@ public class ErrorHandler {
                 .errors(Arrays.toString(e.getStackTrace()))
                 .message(e.getMessage())
                 .reason("Сущность не найдена.")
+                .status(HttpStatus.NOT_FOUND.name())
+                .timestamp(LocalDateTime.now().format(formatter))
+                .build();
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
+    public ApiError handle(HttpServerErrorException.InternalServerError e) {
+        return ApiError.builder()
+                .errors(Arrays.toString(e.getStackTrace()))
+                .message(e.getMessage())
+                .reason("чайник")
                 .status(HttpStatus.NOT_FOUND.name())
                 .timestamp(LocalDateTime.now().format(formatter))
                 .build();
