@@ -18,7 +18,6 @@ public class NewEventDto {
     @Size(min = 20, max = 7000, message = "Длина должна быть от 20 до 7000 символов.")
     private String description;
     @NotNull
-    @FutureOrPresent
     private String eventDate;
     @NotNull
     private Map<String, Float> location;

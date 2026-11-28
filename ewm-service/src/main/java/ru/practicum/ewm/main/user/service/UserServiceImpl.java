@@ -60,7 +60,8 @@ public class UserServiceImpl implements UserService {
         if (LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter())
                 .plusHours(2).isAfter(LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()))) {
             throw new ConflictException("Дата и время, на которые намечено событие, не может быть раньше, " +
-                    "чем через два часа от текущего момента");
+                    "чем через два часа от текущего момента " + LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter()) +
+                    " " + LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()));
         }
         newEvent.setCategory(category);
         newEvent.setCreatedOn(LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()),
