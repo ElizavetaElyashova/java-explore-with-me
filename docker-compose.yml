@@ -11,14 +11,14 @@ services:
       stats-db:
         condition: service_healthy
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://stats-db:5432/stats
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://stats:5432/stats
       - SPRING_DATASOURCE_USERNAME=stats
       - SPRING_DATASOURCE_PASSWORD=stats
       - TZ=Europe/Moscow
 
   stats-db:
     image: postgres:16.1
-    container_name: stats-db
+    container_name: stats
     ports:
       - "6541:5432"
     environment:
