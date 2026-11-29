@@ -111,7 +111,7 @@ public class UserServiceImpl implements UserService {
             throw new ConflictException("Пользователь не может участвовать в собственном событии.");
         }
         if (!event.getState().equals(EventState.PUBLISHED)) {
-            throw new AccessForbiddenException("Событие еще не опубликовано.");
+            throw new ConflictException("Событие еще не опубликовано.");
         }
         if (event.getParticipantLimit() > 0) {
             if (requestRepository.getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name()) == event.getParticipantLimit()) {
@@ -125,7 +125,8 @@ public class UserServiceImpl implements UserService {
                 .created(LocalDateTime.now())
                 .eventId(eventId)
                 .requester(userId)
-                .status(event.getRequestModeration() ? RequestStatus.PENDING.name() : RequestStatus.CONFIRMED.name())
+                .status(!event.getRequestModeration() || event.getParticipantLimit() == 0 ? RequestStatus.CONFIRMED.name()
+                        : RequestStatus.PENDING.name())
                 .build();
         return ParticipationRequestDto.to(requestRepository.save(newRequest));
     }
@@ -135,7 +136,7 @@ public class UserServiceImpl implements UserService {
         checkUserExists(userId);
         ParticipationRequest req = requestRepository.findById(requestId)
                 .orElseThrow(() -> new NotFoundException("Запрос с id " + requestId + " не найден."));
-        req.setStatus(RequestStatus.CANCELLED.name());
+        req.setStatus(RequestStatus.CANCELED.name());
         return ParticipationRequestDto.to(requestRepository.save(req));
     }
 
@@ -173,16 +174,15 @@ public class UserServiceImpl implements UserService {
             event.setDescription(updateEventUserRequest.getDescription());
         }
         if (updateEventUserRequest.getEventDate() != null) {
-            updateEventUserRequest.setEventDate(
-                    LocalDateTime.parse(updateEventUserRequest.getEventDate().format(EventMapper.getFormatter()))
-            );
-            if (updateEventUserRequest.getEventDate().isBefore(LocalDateTime.now())) {
+            if (LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter())
+                    .isBefore(LocalDateTime.now())) {
                 throw new ConflictException("Дата события не может быть в прошлом.");
             }
-            if (updateEventUserRequest.getEventDate().plusHours(2).isAfter(LocalDateTime.now())) {
+            if (LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter())
+                    .plusHours(2).isAfter(LocalDateTime.now())) {
                 throw new ConflictException("Дата начала события должна быть не ранее чем за два часа от текущего момента.");
             }
-            event.setEventDate(updateEventUserRequest.getEventDate());
+            event.setEventDate(LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter()));
         }
         if (updateEventUserRequest.getLocation() != null) {
             event.setLocation(updateEventUserRequest.getLocation());

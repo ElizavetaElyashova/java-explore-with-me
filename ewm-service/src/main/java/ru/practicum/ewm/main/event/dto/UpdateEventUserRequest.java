@@ -4,7 +4,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 import java.util.Map;
 
 @Data
@@ -14,7 +13,7 @@ public class UpdateEventUserRequest {
     private Long category;
     @Size(min = 20, max = 7000, message = "Длина должна быть от 20 до 7000 символов.")
     private String description;
-    private LocalDateTime eventDate;
+    private String eventDate;
     private Map<String, Float> location;
     private Boolean paid;
     @PositiveOrZero

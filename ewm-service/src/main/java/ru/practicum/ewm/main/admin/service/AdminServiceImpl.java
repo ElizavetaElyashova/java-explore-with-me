@@ -10,9 +10,9 @@ import ru.practicum.ewm.main.category.dto.NewCategoryDto;
 import ru.practicum.ewm.main.compilation.Compilation;
 import ru.practicum.ewm.main.compilation.CompilationMapper;
 import ru.practicum.ewm.main.compilation.CompilationRepository;
-import ru.practicum.ewm.main.compilation.UpdateCompilationRequest;
 import ru.practicum.ewm.main.compilation.dto.CompilationDto;
 import ru.practicum.ewm.main.compilation.dto.NewCompilationDto;
+import ru.practicum.ewm.main.compilation.dto.UpdateCompilationRequest;
 import ru.practicum.ewm.main.event.Event;
 import ru.practicum.ewm.main.event.EventMapper;
 import ru.practicum.ewm.main.event.EventRepository;
@@ -174,15 +174,13 @@ public class AdminServiceImpl implements AdminService {
             event.setDescription(updateEventAdminRequest.getDescription());
         }
         if (updateEventAdminRequest.getEventDate() != null) {
-            updateEventAdminRequest.setEventDate(
-                    LocalDateTime.parse(updateEventAdminRequest.getEventDate().format(EventMapper.getFormatter()))
-            );
             if (event.getPublishedOn() != null) {
-                if (!event.getPublishedOn().plusHours(1).isBefore(updateEventAdminRequest.getEventDate())) {
+                if (!event.getPublishedOn().plusHours(1).isBefore(
+                        LocalDateTime.parse(updateEventAdminRequest.getEventDate(), EventMapper.getFormatter()))) {
                     throw new ConflictException("Дата начала события должна быть не ранее чем за час от даты публикации.");
                 }
             }
-            event.setEventDate(updateEventAdminRequest.getEventDate());
+            event.setEventDate(LocalDateTime.parse(updateEventAdminRequest.getEventDate(), EventMapper.getFormatter()));
         }
         if (updateEventAdminRequest.getLocation() != null) {
             event.setLocation(updateEventAdminRequest.getLocation());

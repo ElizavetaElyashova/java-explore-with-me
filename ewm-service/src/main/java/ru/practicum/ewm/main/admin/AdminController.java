@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.*;
 import ru.practicum.ewm.main.admin.service.AdminService;
 import ru.practicum.ewm.main.category.dto.CategoryDto;
 import ru.practicum.ewm.main.category.dto.NewCategoryDto;
-import ru.practicum.ewm.main.compilation.UpdateCompilationRequest;
 import ru.practicum.ewm.main.compilation.dto.CompilationDto;
 import ru.practicum.ewm.main.compilation.dto.NewCompilationDto;
+import ru.practicum.ewm.main.compilation.dto.UpdateCompilationRequest;
 import ru.practicum.ewm.main.event.dto.EventFullDto;
 import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.UpdateEventAdminRequest;
@@ -93,7 +93,7 @@ public class AdminController {
     }
 
     @PatchMapping("/compilations/{compId}")
-    public CompilationDto patchCompilation(@RequestBody UpdateCompilationRequest updateCompilationRequest,
+    public CompilationDto patchCompilation(@RequestBody @Valid UpdateCompilationRequest updateCompilationRequest,
                                            @PathVariable long compId) {
         return adminService.patchCompilation(compId, updateCompilationRequest);
     }

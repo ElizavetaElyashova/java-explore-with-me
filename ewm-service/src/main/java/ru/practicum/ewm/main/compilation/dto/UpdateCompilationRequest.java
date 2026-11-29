@@ -1,4 +1,4 @@
-package ru.practicum.ewm.main.compilation;
+package ru.practicum.ewm.main.compilation.dto;
 
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
