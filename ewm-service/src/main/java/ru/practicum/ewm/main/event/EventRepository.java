@@ -20,9 +20,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query(value = """
                 SELECT e.* FROM events e
-                WHERE (CAST(:users AS bigint[]) IS NULL OR e.initiator_id = ANY(CAST(:users AS bigint[])))
-                  AND (CAST(:states AS varchar[]) IS NULL OR e.state = ANY(CAST(:states AS varchar[])))
-                  AND (CAST(:categories AS bigint[]) IS NULL OR e.category_id = ANY(CAST(:categories AS bigint[])))
+                WHERE (COALESCE(:users) IS NULL OR e.initiator_id IN (:users))
+                  AND (COALESCE(:states) IS NULL OR e.state IN (:states))
+                  AND (COALESCE(:categories) IS NULL OR e.category_id IN (:categories))
                   AND (CAST(:rangeStart AS timestamp) IS NULL OR e.event_date > CAST(:rangeStart AS timestamp))
                   AND (CAST(:rangeEnd AS timestamp) IS NULL OR e.event_date < CAST(:rangeEnd AS timestamp))
                 ORDER BY e.id ASC

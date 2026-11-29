@@ -2,9 +2,9 @@ package ru.practicum.ewm.main.admin.service;
 
 import ru.practicum.ewm.main.category.dto.CategoryDto;
 import ru.practicum.ewm.main.category.dto.NewCategoryDto;
-import ru.practicum.ewm.main.compilation.CompilationDto;
-import ru.practicum.ewm.main.compilation.NewCompilationDto;
 import ru.practicum.ewm.main.compilation.UpdateCompilationRequest;
+import ru.practicum.ewm.main.compilation.dto.CompilationDto;
+import ru.practicum.ewm.main.compilation.dto.NewCompilationDto;
 import ru.practicum.ewm.main.event.dto.EventFullDto;
 import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.UpdateEventAdminRequest;

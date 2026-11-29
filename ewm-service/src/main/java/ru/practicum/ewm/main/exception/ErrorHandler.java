@@ -1,5 +1,6 @@
 package ru.practicum.ewm.main.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -38,17 +39,6 @@ public class ErrorHandler {
                 .build();
     }
 
-    @ExceptionHandler
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiError handleConflict(ConflictException e) {
-        return ApiError.builder()
-                .errors(Arrays.toString(e.getStackTrace()))
-                .message(e.getMessage())
-                .reason("Условия не выполнены.")
-                .status(HttpStatus.CONFLICT.name())
-                .timestamp(LocalDateTime.now().format(formatter))
-                .build();
-    }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -61,4 +51,17 @@ public class ErrorHandler {
                 .timestamp(LocalDateTime.now().format(formatter))
                 .build();
     }
+
+    @ExceptionHandler({ConflictException.class, DataIntegrityViolationException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError handleConflict(Exception e) {
+        return ApiError.builder()
+                .errors(Arrays.toString(e.getStackTrace()))
+                .message(e.getMessage())
+                .reason("Условия не выполнены.")
+                .status(HttpStatus.CONFLICT.name())
+                .timestamp(LocalDateTime.now().format(formatter))
+                .build();
+    }
+
 }

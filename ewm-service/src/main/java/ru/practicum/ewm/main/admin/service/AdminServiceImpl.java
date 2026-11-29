@@ -7,7 +7,12 @@ import ru.practicum.ewm.main.category.Category;
 import ru.practicum.ewm.main.category.CategoryRepository;
 import ru.practicum.ewm.main.category.dto.CategoryDto;
 import ru.practicum.ewm.main.category.dto.NewCategoryDto;
-import ru.practicum.ewm.main.compilation.*;
+import ru.practicum.ewm.main.compilation.Compilation;
+import ru.practicum.ewm.main.compilation.CompilationMapper;
+import ru.practicum.ewm.main.compilation.CompilationRepository;
+import ru.practicum.ewm.main.compilation.UpdateCompilationRequest;
+import ru.practicum.ewm.main.compilation.dto.CompilationDto;
+import ru.practicum.ewm.main.compilation.dto.NewCompilationDto;
 import ru.practicum.ewm.main.event.Event;
 import ru.practicum.ewm.main.event.EventMapper;
 import ru.practicum.ewm.main.event.EventRepository;
@@ -110,7 +115,7 @@ public class AdminServiceImpl implements AdminService {
         }
         List<String> eventStates = null;
         if (states != null) {
-            eventStates = states.stream().map(EventState::name).toList();
+            eventStates = states.stream().map(e -> String.valueOf(e.ordinal())).toList();
         }
         List<EventFullDto> events = eventRepository
                 .findEventsByParameters(users, eventStates, categories, start, end, size, from)
@@ -124,8 +129,8 @@ public class AdminServiceImpl implements AdminService {
                 .collect(Collectors.toMap(PRCount::getEventId, PRCount::getCount));
         Map<Long, Long> stats = statsService.getStats(eventIds);
         for (EventFullDto event : events) {
-            event.setConfirmedRequests(confirmedReqs.get(event.getId()));
-            event.setViews(stats.get(event.getId()));
+            event.setConfirmedRequests(confirmedReqs.getOrDefault(event.getId(), 0L));
+            event.setViews(stats.getOrDefault(event.getId(), 0L));
         }
         return events;
     }

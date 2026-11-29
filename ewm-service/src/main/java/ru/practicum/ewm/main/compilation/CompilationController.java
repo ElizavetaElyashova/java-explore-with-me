@@ -2,6 +2,8 @@ package ru.practicum.ewm.main.compilation;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.ewm.main.compilation.dto.CompilationDto;
+import ru.practicum.ewm.main.compilation.service.CompilationService;
 
 import java.util.List;
 

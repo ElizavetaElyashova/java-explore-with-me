@@ -14,7 +14,8 @@ public interface ParticipationRequestRepository extends JpaRepository<Participat
             "and pr.status = ?2")
     long getConfirmedRequestsForEvent(long eventId, String status);
 
-    @Query("select pr.eventId, count(pr.id) as count from ParticipationRequest pr " +
+    @Query("select new ru.practicum.ewm.main.request.PRCount(pr.eventId, count(pr.id) as count) " +
+            "from ParticipationRequest pr " +
             "where pr.eventId in ?1 " +
             "and pr.status = ?2 " +
             "group by pr.eventId")

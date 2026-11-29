@@ -1,7 +1,11 @@
-package ru.practicum.ewm.main.compilation;
+package ru.practicum.ewm.main.compilation.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.practicum.ewm.main.compilation.Compilation;
+import ru.practicum.ewm.main.compilation.CompilationMapper;
+import ru.practicum.ewm.main.compilation.CompilationRepository;
+import ru.practicum.ewm.main.compilation.dto.CompilationDto;
 import ru.practicum.ewm.main.exception.NotFoundException;
 
 import java.util.List;

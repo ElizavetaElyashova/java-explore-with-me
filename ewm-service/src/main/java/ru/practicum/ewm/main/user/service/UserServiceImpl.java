@@ -57,11 +57,16 @@ public class UserServiceImpl implements UserService {
         User initiator = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id " + userId + " не найден."));
         Event newEvent = EventMapper.toEvent(newEventDto);
+        if (LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()).isBefore(LocalDateTime.now())) {
+            throw new ConflictException("Дата события не может быть в прошлом.");
+        }
         if (LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter())
                 .plusHours(2).isAfter(LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()))) {
             throw new ConflictException("Дата и время, на которые намечено событие, не может быть раньше, " +
-                    "чем через два часа от текущего момента " + LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter()) +
-                    " " + LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()));
+                    "чем через два часа от текущего момента.");
+        }
+        if (newEvent.getRequestModeration() == null) {
+            newEvent.setRequestModeration(true);
         }
         newEvent.setCategory(category);
         newEvent.setCreatedOn(LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()),
@@ -172,6 +177,9 @@ public class UserServiceImpl implements UserService {
             updateEventUserRequest.setEventDate(
                     LocalDateTime.parse(updateEventUserRequest.getEventDate().format(EventMapper.getFormatter()))
             );
+            if (updateEventUserRequest.getEventDate().isBefore(LocalDateTime.now())) {
+                throw new ConflictException("Дата события не может быть в прошлом.");
+            }
             if (updateEventUserRequest.getEventDate().plusHours(2).isAfter(LocalDateTime.now())) {
                 throw new ConflictException("Дата начала события должна быть не ранее чем за два часа от текущего момента.");
             }

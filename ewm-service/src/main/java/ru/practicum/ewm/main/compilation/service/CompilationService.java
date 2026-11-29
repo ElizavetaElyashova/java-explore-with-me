@@ -1,4 +1,6 @@
-package ru.practicum.ewm.main.compilation;
+package ru.practicum.ewm.main.compilation.service;
+
+import ru.practicum.ewm.main.compilation.dto.CompilationDto;
 
 import java.util.List;
 
