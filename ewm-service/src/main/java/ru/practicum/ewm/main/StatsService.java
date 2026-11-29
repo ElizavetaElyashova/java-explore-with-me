@@ -33,7 +33,7 @@ public class StatsService {
         List<String> uris = eventIds.stream().map(id -> "/events/" + id).toList();
         String start = "1970-01-01 00:00:00";
         String end = LocalDateTime.now().plusDays(2).format(EventMapper.getFormatter());
-        ViewStatsDto[] response = statsClient.getStats(start, end, uris, false);
+        ViewStatsDto[] response = statsClient.getStats(start, end, uris, true);
         Map<Long, Long> idHits = new HashMap<>();
         for (ViewStatsDto vsd : response) {
             idHits.put(
