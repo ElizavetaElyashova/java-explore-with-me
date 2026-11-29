@@ -1,42 +1,36 @@
 services:
   stats-server:
     build:
-      context: ./
-      dockerfile: stats-server/service/Dockerfile
-    image: explore-with-me-ewm-service/stats-server-service
-    container_name: stats-server-service
+      context: .
+      dockerfile: ewm-stats/stats-server/Dockerfile
     ports:
       - "9090:9090"
     depends_on:
       stats-db:
         condition: service_healthy
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://stats-db:6541/stats
-      - SPRING_DATASOURCE_USERNAME=stats
-      - SPRING_DATASOURCE_PASSWORD=stats
-      - TZ=Europe/Moscow
+      SPRING_DATASOURCE_URL: jdbc:postgresql://stats-db:5432/ewm_stats
+      SPRING_DATASOURCE_USERNAME: stats
+      SPRING_DATASOURCE_PASSWORD: stats
 
   stats-db:
     image: postgres:16.1
-    ports:
-      - "6541:5432"
     environment:
-      - POSTGRES_PASSWORD=stats
-      - POSTGRES_USER=stats
-      - POSTGRES_DB=stats
-      - TZ=Europe/Moscow
+      POSTGRES_DB: ewm_stats
+      POSTGRES_USER: stats
+      POSTGRES_PASSWORD: stats
+    volumes:
+      - stats-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER"]
-      timeout: 5s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ewm_stats"]
       interval: 5s
-      retries: 10
+      timeout: 5s
+      retries: 5
 
   ewm-service:
     build:
-      context: ./
-      dockerfile: ewm-service/Dockerfile
-    image: explore-with-me-ewm-service
-    container_name: explore-with-me-ewm-service
+      context: .
+      dockerfile: ewm-main-service/Dockerfile
     ports:
       - "8080:8080"
     depends_on:
@@ -45,24 +39,27 @@ services:
       stats-server:
         condition: service_started
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://ewm-db:5432/explorewithme
-      - SPRING_DATASOURCE_USERNAME=explorewithme
-      - SPRING_DATASOURCE_PASSWORD=explorewithme
-      - TZ=Europe/Moscow
-      - STATS_SERVER_URL=http://stats-server-service:9090
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ewm-db:5432/ewm
+      SPRING_DATASOURCE_USERNAME: explorewithme
+      SPRING_DATASOURCE_PASSWORD: explorewithme
+      STATS_SERVER_URL: http://stats-server:9090
 
   ewm-db:
     image: postgres:16.1
-    container_name: ewm-db
     ports:
-      - "6542:5432"
+      - "6541:5432"
     environment:
-      - POSTGRES_PASSWORD=explorewithme
-      - POSTGRES_USER=explorewithme
-      - POSTGRES_DB=explorewithme
-      - TZ=Europe/Moscow
+      POSTGRES_DB: ewm
+      POSTGRES_USER: explorewithme
+      POSTGRES_PASSWORD: explorewithme
+    volumes:
+      - ewm-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER"]
-      timeout: 5s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ewm"]
       interval: 5s
-      retries: 10
+      timeout: 5s
+      retries: 5
+
+volumes:
+  stats-data:
+  ewm-data:
