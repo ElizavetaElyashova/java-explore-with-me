@@ -2,7 +2,7 @@ services:
   stats-server:
     build:
       context: .
-      dockerfile: ewm-stats/stats-server/Dockerfile
+      dockerfile: stats-server/service/Dockerfile
     ports:
       - "9090:9090"
     depends_on:
@@ -30,7 +30,7 @@ services:
   ewm-service:
     build:
       context: .
-      dockerfile: ewm-main-service/Dockerfile
+      dockerfile: ewm-service/Dockerfile
     ports:
       - "8080:8080"
     depends_on:

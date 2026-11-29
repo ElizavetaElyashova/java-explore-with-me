@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: ewm-main-service
+    name: ewm-service
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:6541/ewm}
