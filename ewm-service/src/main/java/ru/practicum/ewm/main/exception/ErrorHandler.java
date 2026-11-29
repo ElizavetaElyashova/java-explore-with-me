@@ -15,11 +15,11 @@ import java.util.Arrays;
 public class ErrorHandler {
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    @ExceptionHandler
+    @ExceptionHandler({MethodArgumentNotValidException.class, BadRequestException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError handleNotValid(MethodArgumentNotValidException e) {
+    public ApiError handleNotValid(Exception e) {
         return ApiError.builder()
-                .errors(e.getAllErrors().toString())
+                .errors(Arrays.toString(e.getStackTrace()))
                 .message(e.getMessage())
                 .reason("Неверный запрос.")
                 .status(HttpStatus.BAD_REQUEST.name())
@@ -52,7 +52,7 @@ public class ErrorHandler {
                 .build();
     }
 
-    @ExceptionHandler({ConflictException.class, DataIntegrityViolationException.class})
+    @ExceptionHandler({ConflictException.class, DataIntegrityViolationException.class, DuplicatedDataException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleConflict(Exception e) {
         return ApiError.builder()

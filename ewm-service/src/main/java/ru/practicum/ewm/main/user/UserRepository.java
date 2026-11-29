@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByIdIn(List<Integer> ids);
 
+    Optional<User> findByEmail(String email);
+
     @Query(nativeQuery = true,
             value = "SELECT * FROM USERS LIMIT ?1 OFFSET ?2")
     List<User> findAllUsers(int size, int from);

@@ -21,6 +21,7 @@ import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.StateActionAdmin;
 import ru.practicum.ewm.main.event.dto.UpdateEventAdminRequest;
 import ru.practicum.ewm.main.exception.ConflictException;
+import ru.practicum.ewm.main.exception.DuplicatedDataException;
 import ru.practicum.ewm.main.exception.NotFoundException;
 import ru.practicum.ewm.main.request.PRCount;
 import ru.practicum.ewm.main.request.ParticipationRequestRepository;
@@ -64,6 +65,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public UserDto postUser(NewUserRequest newUser) {
+        if (userRepository.findByEmail(newUser.getEmail()).isPresent()) {
+            throw new DuplicatedDataException("Пользователь с таким email уже существует.");
+        }
         return UserMapper.toUserDto(userRepository.save(UserMapper.toUser(newUser)));
     }
 
@@ -211,9 +215,11 @@ public class AdminServiceImpl implements AdminService {
     public CompilationDto postCompilation(NewCompilationDto newCompilationDto) {
         Compilation newComp = CompilationMapper.toCompilation(newCompilationDto);
         Set<Event> events = new HashSet<>();
-        for (Long eventId : newCompilationDto.getEvents()) {
-            events.add(eventRepository.findById(eventId)
-                    .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено.")));
+        if (newCompilationDto.getEvents() != null) {
+            for (Long eventId : newCompilationDto.getEvents()) {
+                events.add(eventRepository.findById(eventId)
+                        .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено.")));
+            }
         }
         newComp.setEvents(events);
         return CompilationMapper.toCompilationDto(compilationRepository.save(newComp));

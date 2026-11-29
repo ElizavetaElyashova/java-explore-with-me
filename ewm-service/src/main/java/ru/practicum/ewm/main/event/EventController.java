@@ -24,8 +24,9 @@ public class EventController {
                                                   @RequestParam(required = false, defaultValue = "false") boolean onlyAvailable,
                                                   @RequestParam(required = false) SortType sort,
                                                   @RequestParam(required = false, defaultValue = "0") int from,
-                                                  @RequestParam(required = false, defaultValue = "10") int size) {
-        return eventService.getPublishedEvents(text, categories, paid, rangeStart, rangeEnd, onlyAvailable, sort, from, size);
+                                                  @RequestParam(required = false, defaultValue = "10") int size,
+                                                  HttpServletRequest request) {
+        return eventService.getPublishedEvents(text, categories, paid, rangeStart, rangeEnd, onlyAvailable, sort, from, size, request);
     }
 
     @GetMapping("/{id}")

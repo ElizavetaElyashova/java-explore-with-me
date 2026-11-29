@@ -8,6 +8,7 @@ import ru.practicum.ewm.main.event.dto.EventFullDto;
 import ru.practicum.ewm.main.event.dto.EventShortDto;
 import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.SortType;
+import ru.practicum.ewm.main.exception.BadRequestException;
 import ru.practicum.ewm.main.exception.NotFoundException;
 import ru.practicum.ewm.main.request.PRCount;
 import ru.practicum.ewm.main.request.ParticipationRequestRepository;
@@ -29,7 +30,7 @@ public class EventServiceImpl implements EventService {
     @Override
     public List<EventShortDto> getPublishedEvents(String text, List<Long> categories, Boolean paid, String rangeStart,
                                                   String rangeEnd, boolean onlyAvailable, SortType sort,
-                                                  int from, int size) {
+                                                  int from, int size, HttpServletRequest request) {
         LocalDateTime start = LocalDateTime.now();
         if (rangeStart != null) {
             start = LocalDateTime.parse(rangeStart, EventMapper.getFormatter());
@@ -37,10 +38,14 @@ public class EventServiceImpl implements EventService {
         LocalDateTime end = null;
         if (rangeEnd != null) {
             end = LocalDateTime.parse(rangeEnd, EventMapper.getFormatter());
+            if (end.isBefore(start)) {
+                throw new BadRequestException("RangeEnd должно быть позже RangeStart.");
+            }
         }
         List<EventFullDto> events = eventRepository.findPublishedEventsByParameters(text, categories, paid, start, end)
                 .stream().map(EventMapper::toEventFullDto).toList();
         List<Long> eventIds = events.stream().map(EventFullDto::getId).toList();
+        statsService.saveHit(request, LocalDateTime.now().format(EventMapper.getFormatter()));
         Map<Long, Long> confirmedReqs = requestRepository
                 .getConfirmedRequestsForEventsIn(eventIds, RequestStatus.CONFIRMED.name())
                 .stream()

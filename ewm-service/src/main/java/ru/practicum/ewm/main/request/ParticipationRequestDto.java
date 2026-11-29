@@ -2,13 +2,12 @@ package ru.practicum.ewm.main.request;
 
 import lombok.Builder;
 import lombok.Data;
-
-import java.time.LocalDateTime;
+import ru.practicum.ewm.main.event.EventMapper;
 
 @Data
 @Builder
 public class ParticipationRequestDto {
-    private LocalDateTime created;
+    private String created;
     private long event;
     private long id;
     private long requester;
@@ -16,7 +15,7 @@ public class ParticipationRequestDto {
 
     public static ParticipationRequestDto to(ParticipationRequest req) {
         return ParticipationRequestDto.builder()
-                .created(req.getCreated())
+                .created(req.getCreated().format(EventMapper.getFormatter()))
                 .event(req.getEventId())
                 .id(req.getId())
                 .requester(req.getRequester())

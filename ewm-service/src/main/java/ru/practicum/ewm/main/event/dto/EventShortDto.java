@@ -5,15 +5,13 @@ import lombok.Data;
 import ru.practicum.ewm.main.category.dto.CategoryDto;
 import ru.practicum.ewm.main.user.dto.UserShortDto;
 
-import java.time.LocalDateTime;
-
 @Data
 @Builder
 public class EventShortDto {
     private String annotation;
     private CategoryDto category;
     private long confirmedRequests;
-    private LocalDateTime eventDate;
+    private String eventDate;
     private long id;
     private UserShortDto initiator;
     private boolean paid;

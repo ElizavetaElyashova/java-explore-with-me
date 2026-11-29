@@ -16,7 +16,7 @@ public class EventFullDto {
     private long confirmedRequests;
     private LocalDateTime createdOn;
     private String description;
-    private LocalDateTime eventDate;
+    private String eventDate;
     private long id;
     private UserShortDto initiator;
     private Map<String, Float> location;

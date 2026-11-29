@@ -9,10 +9,7 @@ import ru.practicum.ewm.main.event.Event;
 import ru.practicum.ewm.main.event.EventMapper;
 import ru.practicum.ewm.main.event.EventRepository;
 import ru.practicum.ewm.main.event.dto.*;
-import ru.practicum.ewm.main.exception.AccessForbiddenException;
-import ru.practicum.ewm.main.exception.ConflictException;
-import ru.practicum.ewm.main.exception.DuplicatedDataException;
-import ru.practicum.ewm.main.exception.NotFoundException;
+import ru.practicum.ewm.main.exception.*;
 import ru.practicum.ewm.main.request.*;
 import ru.practicum.ewm.main.user.User;
 import ru.practicum.ewm.main.user.UserRepository;
@@ -58,7 +55,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new NotFoundException("Пользователь с id " + userId + " не найден."));
         Event newEvent = EventMapper.toEvent(newEventDto);
         if (LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()).isBefore(LocalDateTime.now())) {
-            throw new ConflictException("Дата события не может быть в прошлом.");
+            throw new BadRequestException("Дата события не может быть в прошлом.");
         }
         if (LocalDateTime.parse(LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter())
                 .plusHours(2).isAfter(LocalDateTime.parse(newEventDto.getEventDate(), EventMapper.getFormatter()))) {
@@ -116,8 +113,10 @@ public class UserServiceImpl implements UserService {
         if (!event.getState().equals(EventState.PUBLISHED)) {
             throw new AccessForbiddenException("Событие еще не опубликовано.");
         }
-        if (requestRepository.getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name()) == event.getParticipantLimit()) {
-            throw new ConflictException("Количество участников достигло лимита.");
+        if (event.getParticipantLimit() > 0) {
+            if (requestRepository.getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name()) == event.getParticipantLimit()) {
+                throw new ConflictException("Количество участников достигло лимита.");
+            }
         }
         if (requestRepository.findByRequesterAndEventId(userId, eventId).isPresent()) {
             throw new DuplicatedDataException("Такой запрос уже создан.");
@@ -238,6 +237,11 @@ public class UserServiceImpl implements UserService {
 
         if (event.getParticipantLimit() == 0 || !event.getRequestModeration()) {
             return new EventRequestStatusUpdateResult();
+        }
+
+        if (event.getParticipantLimit() == requestRepository
+                .getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name())) {
+            throw new ConflictException("Лимит на участие уже достигнут.");
         }
 
         List<ParticipationRequest> requests = requestRepository.findByIdIn(request.getRequestIds());
