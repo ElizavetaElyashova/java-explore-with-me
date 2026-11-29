@@ -176,10 +176,10 @@ public class UserServiceImpl implements UserService {
         if (updateEventUserRequest.getEventDate() != null) {
             if (LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter())
                     .isBefore(LocalDateTime.now())) {
-                throw new ConflictException("Дата события не может быть в прошлом.");
+                throw new BadRequestException("Дата события не может быть в прошлом.");
             }
             if (LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter())
-                    .plusHours(2).isAfter(LocalDateTime.now())) {
+                    .minusHours(2).isBefore(LocalDateTime.now())) {
                 throw new ConflictException("Дата начала события должна быть не ранее чем за два часа от текущего момента.");
             }
             event.setEventDate(LocalDateTime.parse(updateEventUserRequest.getEventDate(), EventMapper.getFormatter()));

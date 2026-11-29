@@ -20,6 +20,7 @@ import ru.practicum.ewm.main.event.dto.EventFullDto;
 import ru.practicum.ewm.main.event.dto.EventState;
 import ru.practicum.ewm.main.event.dto.StateActionAdmin;
 import ru.practicum.ewm.main.event.dto.UpdateEventAdminRequest;
+import ru.practicum.ewm.main.exception.BadRequestException;
 import ru.practicum.ewm.main.exception.ConflictException;
 import ru.practicum.ewm.main.exception.DuplicatedDataException;
 import ru.practicum.ewm.main.exception.NotFoundException;
@@ -174,6 +175,10 @@ public class AdminServiceImpl implements AdminService {
             event.setDescription(updateEventAdminRequest.getDescription());
         }
         if (updateEventAdminRequest.getEventDate() != null) {
+            if (LocalDateTime.parse(updateEventAdminRequest.getEventDate(), EventMapper.getFormatter())
+                    .isBefore(LocalDateTime.now())) {
+                throw new BadRequestException("Дата события не может быть в прошлом.");
+            }
             if (event.getPublishedOn() != null) {
                 if (!event.getPublishedOn().plusHours(1).isBefore(
                         LocalDateTime.parse(updateEventAdminRequest.getEventDate(), EventMapper.getFormatter()))) {
