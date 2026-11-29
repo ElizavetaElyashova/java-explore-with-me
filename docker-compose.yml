@@ -4,6 +4,7 @@ services:
       context: ./
       dockerfile: stats-server/service/Dockerfile
     image: explore-with-me-ewm-service/stats-server-service
+    container_name: stats-server-service
     ports:
       - "9090:9090"
     depends_on:
@@ -17,6 +18,7 @@ services:
 
   stats-db:
     image: postgres:16.1
+    container_name: stats-db
     ports:
       - "6541:5432"
     environment:
@@ -35,6 +37,7 @@ services:
       context: ./
       dockerfile: ewm-service/Dockerfile
     image: explore-with-me-ewm-service
+    container_name: explore-with-me-ewm-service
     ports:
       - "8080:8080"
     depends_on:
@@ -47,10 +50,11 @@ services:
       - SPRING_DATASOURCE_USERNAME=explorewithme
       - SPRING_DATASOURCE_PASSWORD=explorewithme
       - TZ=Europe/Moscow
-      - STATS_SERVER_URL=http://stats-server:9090
+      - STATS_SERVER_URL=http://stats-server-service:9090
 
   ewm-db:
     image: postgres:16.1
+    container_name: ewm-db
     ports:
       - "6542:5432"
     environment:
