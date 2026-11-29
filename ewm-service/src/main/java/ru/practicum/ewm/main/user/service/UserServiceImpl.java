@@ -148,10 +148,12 @@ public class UserServiceImpl implements UserService {
         if (event.getState().equals(EventState.PUBLISHED)) {
             throw new ConflictException("Нельзя изменить уже опубликованное событие.");
         } else {
-            if (updateEventUserRequest.getStateAction().equals(StateActionUser.SEND_TO_REVIEW)) {
-                event.setState(EventState.PENDING);
-            } else {
-                event.setState(EventState.CANCELED);
+            if (updateEventUserRequest.getStateAction() != null) {
+                if (updateEventUserRequest.getStateAction().equals(StateActionUser.SEND_TO_REVIEW)) {
+                    event.setState(EventState.PENDING);
+                } else {
+                    event.setState(EventState.CANCELED);
+                }
             }
         }
 

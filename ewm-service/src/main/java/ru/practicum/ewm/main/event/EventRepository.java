@@ -41,10 +41,11 @@ public interface EventRepository extends JpaRepository<Event, Long> {
                 WHERE ((CAST(:text AS varchar) IS NULL)
                     OR (LOWER(e.annotation) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%')))
                     OR (LOWER(e.description) LIKE LOWER(CONCAT('%', CAST(:text AS varchar), '%'))))
-                AND (CAST(:categories AS bigint[]) IS NULL OR e.category_id = ANY(CAST(:categories AS bigint[])))
-                AND (CAST(:paid AS boolean) IS NULL OR e.paid = CAST(:paid AS boolean)
+                AND (COALESCE(:categories) IS NULL OR e.category_id IN (:categories))
+                AND (CAST(:paid AS boolean) IS NULL OR e.paid = CAST(:paid AS boolean))
                 AND (CAST(:rangeStart AS timestamp) IS NULL OR e.event_date > CAST(:rangeStart AS timestamp))
                 AND (CAST(:rangeEnd AS timestamp) IS NULL OR e.event_date < CAST(:rangeEnd AS timestamp))
+                AND (e.state = '1')
             """, nativeQuery = true)
     List<Event> findPublishedEventsByParameters(@Param("text") String text,
                                                 @Param("categories") List<Long> categories,

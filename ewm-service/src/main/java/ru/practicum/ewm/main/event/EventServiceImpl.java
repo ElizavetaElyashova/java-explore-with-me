@@ -34,7 +34,7 @@ public class EventServiceImpl implements EventService {
         if (rangeStart != null) {
             start = LocalDateTime.parse(rangeStart, EventMapper.getFormatter());
         }
-        LocalDateTime end = LocalDateTime.now();
+        LocalDateTime end = null;
         if (rangeEnd != null) {
             end = LocalDateTime.parse(rangeEnd, EventMapper.getFormatter());
         }
@@ -47,13 +47,13 @@ public class EventServiceImpl implements EventService {
                 .collect(Collectors.toMap(PRCount::getEventId, PRCount::getCount));
         Map<Long, Long> stats = statsService.getStats(eventIds);
         for (EventFullDto event : events) {
-            event.setConfirmedRequests(confirmedReqs.get(event.getId()));
-            event.setViews(stats.get(event.getId()));
+            event.setConfirmedRequests(confirmedReqs.getOrDefault(event.getId(), 0L));
+            event.setViews(stats.getOrDefault(event.getId(), 0L));
         }
-        if (sort.equals(SortType.EVENT_DATE)) {
-            events = events.stream().sorted(Comparator.comparing(EventFullDto::getEventDate)).toList();
-        } else {
+        if (sort == null || sort.equals(SortType.VIEWS)) {
             events = events.stream().sorted(Comparator.comparing(EventFullDto::getViews)).toList();
+        } else {
+            events = events.stream().sorted(Comparator.comparing(EventFullDto::getEventDate)).toList();
         }
         if (onlyAvailable) {
             events = events.stream()

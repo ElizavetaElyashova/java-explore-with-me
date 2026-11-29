@@ -1,5 +1,6 @@
 package ru.practicum.ewm.main.event.dto;
 
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -16,6 +17,7 @@ public class UpdateEventUserRequest {
     private LocalDateTime eventDate;
     private Map<String, Float> location;
     private Boolean paid;
+    @PositiveOrZero
     private Integer participantLimit;
     private Boolean requestModeration;
     private StateActionUser stateAction;
