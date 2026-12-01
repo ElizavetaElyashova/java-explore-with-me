@@ -262,6 +262,7 @@ public class UserServiceImpl implements UserService {
             }
         } else {
             long reqsNumber = event.getParticipantLimit() - requestRepository.getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name());
+            boolean limitOverflow = false;
             for (ParticipationRequest req : requests) {
                 if (req.getEventId() != eventId) {
                     throw new AccessForbiddenException("Нельзя изменить заявку на чужое событие.");
@@ -273,6 +274,7 @@ public class UserServiceImpl implements UserService {
                                 .add(ParticipationRequestDto.to(requestRepository.save(req)));
                         reqsNumber--;
                     } else {
+                        limitOverflow = true;
                         req.setStatus(RequestStatus.REJECTED.name());
                         result.getRejectedRequests()
                                 .add(ParticipationRequestDto.to(requestRepository.save(req)));
@@ -289,6 +291,8 @@ public class UserServiceImpl implements UserService {
                         requestRepository.save(req);
                     }
                 }
+            }
+            if (limitOverflow) {
                 throw new ConflictException("Лимит на участие уже достигнут.");
             }
         }
