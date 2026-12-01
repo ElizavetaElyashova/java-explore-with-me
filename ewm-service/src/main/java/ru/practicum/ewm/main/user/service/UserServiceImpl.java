@@ -136,7 +136,11 @@ public class UserServiceImpl implements UserService {
         checkUserExists(userId);
         ParticipationRequest req = requestRepository.findById(requestId)
                 .orElseThrow(() -> new NotFoundException("Запрос с id " + requestId + " не найден."));
-        req.setStatus(RequestStatus.CANCELED.name());
+        if (req.getRequester() == userId) {
+            req.setStatus(RequestStatus.CANCELED.name());
+        } else {
+            throw new AccessForbiddenException("Пользователь может отменить только принадлежащую ему заявку.");
+        }
         return ParticipationRequestDto.to(requestRepository.save(req));
     }
 
@@ -239,17 +243,15 @@ public class UserServiceImpl implements UserService {
             return new EventRequestStatusUpdateResult();
         }
 
-        if (event.getParticipantLimit() == requestRepository
-                .getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name())) {
-            throw new ConflictException("Лимит на участие уже достигнут.");
-        }
-
         List<ParticipationRequest> requests = requestRepository.findByIdIn(request.getRequestIds());
         EventRequestStatusUpdateResult result = new EventRequestStatusUpdateResult();
         result.setConfirmedRequests(new ArrayList<>());
         result.setRejectedRequests(new ArrayList<>());
         if (request.getStatus().equals(RequestStatus.REJECTED)) {
             for (ParticipationRequest req : requests) {
+                if (req.getEventId() != eventId) {
+                    throw new AccessForbiddenException("Нельзя изменить заявку на чужое событие.");
+                }
                 if (req.getStatus().equals(RequestStatus.PENDING.name())) {
                     req.setStatus(RequestStatus.REJECTED.name());
                     result.getRejectedRequests()
@@ -261,6 +263,9 @@ public class UserServiceImpl implements UserService {
         } else {
             long reqsNumber = event.getParticipantLimit() - requestRepository.getConfirmedRequestsForEvent(eventId, RequestStatus.CONFIRMED.name());
             for (ParticipationRequest req : requests) {
+                if (req.getEventId() != eventId) {
+                    throw new AccessForbiddenException("Нельзя изменить заявку на чужое событие.");
+                }
                 if (req.getStatus().equals(RequestStatus.PENDING.name())) {
                     if (reqsNumber > 0) {
                         req.setStatus(RequestStatus.CONFIRMED.name());
@@ -275,6 +280,16 @@ public class UserServiceImpl implements UserService {
                 } else {
                     throw new ConflictException("Изменить можно только запрос, находящийся в состоянии ожидания.");
                 }
+            }
+            if (reqsNumber == 0) {
+                List<ParticipationRequest> toBeRejectedReqs = requestRepository.findByEventId(eventId);
+                for (ParticipationRequest req : toBeRejectedReqs) {
+                    if (req.getStatus().equals(RequestStatus.PENDING.name())) {
+                        req.setStatus(RequestStatus.REJECTED.name());
+                        requestRepository.save(req);
+                    }
+                }
+                throw new ConflictException("Лимит на участие уже достигнут.");
             }
         }
         return result;
