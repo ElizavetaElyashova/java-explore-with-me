@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.ewm.stats.StatsMapper;
 import ru.practicum.ewm.stats.StatsRepository;
+import ru.practicum.ewm.stats.exception.BadRequestException;
 import ru.practicum.ewm.stats.model.ViewStats;
 
 import java.time.LocalDateTime;
@@ -26,6 +27,9 @@ public class StatsServiceImpl implements StatsService {
     public List<ViewStatsDto> getStats(String start, String end, List<String> uris, boolean unique) {
         LocalDateTime startDateTime = LocalDateTime.parse(start, StatsMapper.getFormatter());
         LocalDateTime endDateTime = LocalDateTime.parse(end, StatsMapper.getFormatter());
+        if (startDateTime.isAfter(endDateTime)) {
+            throw new BadRequestException("Дата начала не может быть позже даты конца");
+        }
         List<ViewStats> stats;
         if (unique) {
             if (uris == null || uris.isEmpty()) {

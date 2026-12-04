@@ -1,5 +1,6 @@
 package ru.practicum.ewm.stats.client;
 
+import dto.ViewStatsDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -34,18 +35,13 @@ public class StatsClient {
         return rest.exchange("/hit", HttpMethod.POST, requestEntity, Object.class);
     }
 
-    public <T> ResponseEntity<Object> getStats(String start, String end, List<String> uris, boolean unique) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-
-        HttpEntity<T> requestEntity = new HttpEntity<>(headers);
-
+    public <T> ViewStatsDto[] getStats(String start, String end, List<String> uris, boolean unique) {
         Map<String, Object> parameters = Map.of(
                 "start", start,
                 "end", end,
                 "uris", String.join(",", uris),
                 "unique", unique);
-        return rest.exchange("/stats?start={start}&end={end}&uris={uris}&unique={unique}", HttpMethod.GET, requestEntity, Object.class, parameters);
+        return rest.getForObject("/stats?start={start}&end={end}&uris={uris}&unique={unique}", ViewStatsDto[].class, parameters);
     }
 
 }
