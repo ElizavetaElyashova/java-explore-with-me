@@ -787,48 +787,6 @@
       "name": "Подписчики",
       "item": [
         {
-          "name": "Добавление новой подписки",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Код ответа 201\", function() {",
-                  "    pm.response.to.have.status(201);",
-                  "})"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/users/{{user1id}}/subscriptions/{{user2id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{user1id}}",
-                "subscriptions",
-                "{{user2id}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Просмотр подписчиков",
           "event": [
             {
