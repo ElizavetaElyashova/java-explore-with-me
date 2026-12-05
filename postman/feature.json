@@ -447,6 +447,48 @@
           "response": []
         },
         {
+          "name": "Добавление новой подписки на самого себя",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код ответа 409\", function() {",
+                  "    pm.response.to.have.status(409);",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{user1id}}/subscriptions/{{user1id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{user1id}}",
+                "subscriptions",
+                "{{user1id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Удаление подписки",
           "event": [
             {

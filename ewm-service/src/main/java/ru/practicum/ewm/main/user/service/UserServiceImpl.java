@@ -308,6 +308,9 @@ public class UserServiceImpl implements UserService {
     public void postSubscription(long userId, long otherUserId) {
         checkUserExists(userId);
         checkUserExists(otherUserId);
+        if (userId == otherUserId) {
+            throw new ConflictException("Пользователь не может подписаться на самого себя.");
+        }
         if (subscriptionRepository.findByUserIdAndSubscriberId(otherUserId, userId).isPresent()) {
             throw new DuplicatedDataException("Пользователь с id " + userId + " уже подписан на пользователя с id " + otherUserId + ".");
         } else {
