@@ -14,7 +14,7 @@ import ru.practicum.ewm.main.user.dto.UserDto;
 import java.util.List;
 
 public interface AdminService {
-    List<UserDto> getUsers(List<Integer> ids, int from, int size);
+    List<UserDto> getUsers(List<Long> ids, int from, int size);
 
     UserDto postUser(NewUserRequest newUser);
 

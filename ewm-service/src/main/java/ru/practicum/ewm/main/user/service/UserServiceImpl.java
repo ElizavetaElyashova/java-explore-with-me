@@ -11,8 +11,12 @@ import ru.practicum.ewm.main.event.EventRepository;
 import ru.practicum.ewm.main.event.dto.*;
 import ru.practicum.ewm.main.exception.*;
 import ru.practicum.ewm.main.request.*;
+import ru.practicum.ewm.main.subscription.Subscription;
+import ru.practicum.ewm.main.subscription.SubscriptionRepository;
 import ru.practicum.ewm.main.user.User;
+import ru.practicum.ewm.main.user.UserMapper;
 import ru.practicum.ewm.main.user.UserRepository;
+import ru.practicum.ewm.main.user.dto.UserShortDto;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,6 +32,7 @@ public class UserServiceImpl implements UserService {
     private final ParticipationRequestRepository requestRepository;
     private final CategoryRepository categoryRepository;
     private final StatsService statsService;
+    private final SubscriptionRepository subscriptionRepository;
 
     @Override
     public List<EventShortDto> getUserEvents(long userId, int from, int size) {
@@ -297,6 +302,74 @@ public class UserServiceImpl implements UserService {
             }
         }
         return result;
+    }
+
+    @Override
+    public void postSubscription(long userId, long otherUserId) {
+        checkUserExists(userId);
+        checkUserExists(otherUserId);
+        if (subscriptionRepository.findByUserIdAndSubscriberId(otherUserId, userId).isPresent()) {
+            throw new DuplicatedDataException("Пользователь с id " + userId + " уже подписан на пользователя с id " + otherUserId + ".");
+        } else {
+            subscriptionRepository.save(Subscription.builder()
+                    .userId(otherUserId).subscriberId(userId).build());
+        }
+    }
+
+    @Override
+    public void deleteSubscription(long subscriberId, long userId) {
+        checkUserExists(subscriberId);
+        checkUserExists(userId);
+        Subscription sub = subscriptionRepository.findByUserIdAndSubscriberId(userId, subscriberId).orElseThrow(
+                () -> new NotFoundException("Пользователь с id " + subscriberId +
+                        " не подписан на пользователя с id " + userId + "."));
+        subscriptionRepository.deleteById(sub.getId());
+    }
+
+    @Override
+    public List<UserShortDto> getSubscriptions(long userId) {
+        checkUserExists(userId);
+        List<Long> subIds = subscriptionRepository.findBySubscriberId(userId)
+                .stream()
+                .map(Subscription::getUserId)
+                .toList();
+        return userRepository.findByIdIn(subIds)
+                .stream()
+                .map(UserMapper::toUserShortDto)
+                .toList();
+    }
+
+    @Override
+    public List<EventShortDto> getSubscriptionEvents(long userId, int size, int from) {
+        checkUserExists(userId);
+        List<Long> subIds = subscriptionRepository.findBySubscriberId(userId)
+                .stream()
+                .map(Subscription::getUserId)
+                .toList();
+        List<EventShortDto> events = eventRepository.findEventsByParameters(subIds,
+                        List.of(String.valueOf(EventState.PUBLISHED.ordinal())),
+                        null, null, null, size, from).stream()
+                .map(EventMapper::toEventShortDto).toList();
+        List<Long> eventIds = events.stream().map(EventShortDto::getId).toList();
+        Map<Long, Long> confirmedReqs = requestRepository
+                .getConfirmedRequestsForEventsIn(eventIds, RequestStatus.CONFIRMED.name())
+                .stream()
+                .collect(Collectors.toMap(PRCount::getEventId, PRCount::getCount));
+        Map<Long, Long> stats = statsService.getStats(eventIds);
+        for (EventShortDto event : events) {
+            event.setConfirmedRequests(confirmedReqs.getOrDefault(event.getId(), 0L));
+            event.setViews(stats.getOrDefault(event.getId(), 0L));
+        }
+        return events;
+    }
+
+    @Override
+    public List<UserShortDto> getSubscribers(long userId) {
+        checkUserExists(userId);
+        List<Long> subIds = subscriptionRepository.findByUserId(userId).stream()
+                .map(Subscription::getSubscriberId).toList();
+        return userRepository.findByIdIn(subIds).stream()
+                .map(UserMapper::toUserShortDto).toList();
     }
 
     private void checkUserExists(long userId) {
