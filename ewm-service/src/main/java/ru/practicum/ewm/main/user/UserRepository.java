@@ -13,7 +13,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findById(long id);
 
-    List<User> findByIdIn(List<Integer> ids);
+    List<User> findByIdIn(List<Long> ids);
 
     Optional<User> findByEmail(String email);
 

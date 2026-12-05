@@ -12,6 +12,7 @@ import ru.practicum.ewm.main.event.dto.UpdateEventUserRequest;
 import ru.practicum.ewm.main.request.EventRequestStatusUpdateRequest;
 import ru.practicum.ewm.main.request.EventRequestStatusUpdateResult;
 import ru.practicum.ewm.main.request.ParticipationRequestDto;
+import ru.practicum.ewm.main.user.dto.UserShortDto;
 import ru.practicum.ewm.main.user.service.UserService;
 
 import java.util.List;
@@ -78,4 +79,41 @@ public class UserController {
         return userService.cancelRequest(userId, requestId);
     }
 
+    //subscriptions
+
+    @PostMapping("/{userId}/subscriptions/{otherUserId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void postSubscription(@PathVariable long userId, @PathVariable long otherUserId) {
+        userService.postSubscription(userId, otherUserId);
+    }
+
+    @DeleteMapping("/{userId}/subscriptions/{otherUserId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSubscription(@PathVariable long userId, @PathVariable long otherUserId) {
+        userService.deleteSubscription(userId, otherUserId);
+    }
+
+    @GetMapping("/{userId}/subscriptions")
+    public List<UserShortDto> getSubscriptions(@PathVariable long userId) {
+        return userService.getSubscriptions(userId);
+    }
+
+    @GetMapping("/{userId}/subscriptions/events")
+    public List<EventShortDto> getSubscriptionEvents(@PathVariable long userId,
+                                                     @RequestParam(required = false, defaultValue = "0") int from,
+                                                     @RequestParam(required = false, defaultValue = "10") int size) {
+        return userService.getSubscriptionEvents(userId, size, from);
+    }
+
+    //subscribers
+    @DeleteMapping("/{userId}/subscriptions/subscribers/{subscriberId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSubscriber(@PathVariable long userId, @PathVariable long subscriberId) {
+        userService.deleteSubscription(subscriberId, userId);
+    }
+
+    @GetMapping("/{userId}/subscriptions/subscribers")
+    public List<UserShortDto> getSubscribers(@PathVariable long userId) {
+        return userService.getSubscribers(userId);
+    }
 }

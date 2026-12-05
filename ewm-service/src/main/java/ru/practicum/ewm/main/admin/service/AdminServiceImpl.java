@@ -50,7 +50,7 @@ public class AdminServiceImpl implements AdminService {
     private final CompilationRepository compilationRepository;
 
     @Override
-    public List<UserDto> getUsers(List<Integer> ids, int from, int size) {
+    public List<UserDto> getUsers(List<Long> ids, int from, int size) {
         List<UserDto> users;
         if (ids == null || ids.isEmpty()) {
             users = userRepository.findAllUsers(size, from).stream()
@@ -149,6 +149,8 @@ public class AdminServiceImpl implements AdminService {
             if (updateEventAdminRequest.getStateAction().equals(StateActionAdmin.PUBLISH_EVENT)) {
                 if (event.getState().equals(EventState.PENDING)) {
                     event.setState(EventState.PUBLISHED);
+                    event.setPublishedOn(LocalDateTime.parse(
+                            LocalDateTime.now().format(EventMapper.getFormatter()), EventMapper.getFormatter()));
                 } else {
                     throw new ConflictException("Нельзя опубликовать событие, " +
                             "потому что оно находится в неверном состоянии: " + event.getState());

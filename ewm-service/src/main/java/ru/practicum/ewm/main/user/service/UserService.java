@@ -7,6 +7,7 @@ import ru.practicum.ewm.main.event.dto.UpdateEventUserRequest;
 import ru.practicum.ewm.main.request.EventRequestStatusUpdateRequest;
 import ru.practicum.ewm.main.request.EventRequestStatusUpdateResult;
 import ru.practicum.ewm.main.request.ParticipationRequestDto;
+import ru.practicum.ewm.main.user.dto.UserShortDto;
 
 import java.util.List;
 
@@ -29,4 +30,14 @@ public interface UserService {
     List<ParticipationRequestDto> getParticipationRequestsForEvent(long userId, long eventId);
 
     EventRequestStatusUpdateResult patchParticipationRequests(long userId, long eventId, EventRequestStatusUpdateRequest request);
+
+    void postSubscription(long userId, long otherUserId);
+
+    void deleteSubscription(long userId, long otherUserId);
+
+    List<UserShortDto> getSubscriptions(long userId);
+
+    List<EventShortDto> getSubscriptionEvents(long userId, int size, int from);
+
+    List<UserShortDto> getSubscribers(long userId);
 }
