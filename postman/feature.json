@@ -1083,27 +1083,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
-    },
-    {
-      "key": "user1id",
-      "value": ""
-    },
-    {
-      "key": "user2id",
-      "value": ""
-    },
-    {
-      "key": "user3id",
-      "value": ""
-    },
-    {
-      "key": "categoryId",
-      "value": ""
-    },
-    {
-      "key": "eventId",
-      "value": ""
+      "value": "http://localhost:8080"
     }
   ]
 }
