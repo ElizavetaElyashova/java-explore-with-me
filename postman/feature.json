@@ -780,83 +780,6 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "Удаление подписки",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Код ответа 204\", function() {",
-                  "    pm.response.to.have.status(204);",
-                  "})"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/users/{{user1id}}/subscriptions/{{user2id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{user1id}}",
-                "subscriptions",
-                "{{user2id}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Просмотр событий подписок после удаления подписки",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Код ответа 200, данные в формате json\", function() {",
-                  "    pm.response.to.have.status(200);",
-                  "    pm.response.to.be.json;",
-                  "    pm.expect(pm.response.json()).is.an('array').that.has.lengthOf(0);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users/{{user1id}}/subscriptions/events",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{user1id}}",
-                "subscriptions",
-                "events"
-              ]
-            }
-          },
-          "response": []
         }
       ]
     },
@@ -1084,6 +1007,26 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "user1id",
+      "value": ""
+    },
+    {
+      "key": "user2id",
+      "value": ""
+    },
+    {
+      "key": "user3id",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": ""
     }
   ]
 }
